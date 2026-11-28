@@ -1,6 +1,6 @@
 # Milvus Hybrid Search API (Node.js)
 
-A small self-hosted document search service using **Milvus**, **BGE-M3**, and **BM25 + dense-vector hybrid retrieval**. It accepts PDF, DOCX, TXT, and Markdown files, chunks their text, stores chunks in Milvus, and exposes upload/search/delete HTTP APIs.
+A self-hosted document search starter using **Milvus**, **BGE-M3**, and **BM25 + dense-vector hybrid retrieval**. It accepts PDF, DOCX, TXT, and Markdown files, chunks their text, stores chunks in Milvus, and exposes upload/search/delete HTTP APIs.
 
 ## Architecture
 
@@ -17,7 +17,7 @@ A small self-hosted document search service using **Milvus**, **BGE-M3**, and **
 docker compose up -d
 ```
 
-Milvus gRPC is exposed at `localhost:19530`; Attu is available at `http://localhost:8000`.
+Milvus gRPC is exposed at `localhost:19530`.
 
 ### 2. Start the embedding service
 
@@ -34,6 +34,8 @@ uvicorn app:app --host 0.0.0.0 --port 8001
 The first startup downloads the BGE-M3 model. Set `MODEL_NAME` to a local model directory if you do not want to download it at runtime.
 
 ### 3. Start the Node API
+
+In the project root:
 
 ```bash
 cp .env.example .env
