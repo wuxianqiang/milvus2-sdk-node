@@ -16,7 +16,6 @@ export async function ensureCollection() {
     await client.loadCollection({ collection_name: collection });
     return;
   }
-
   await client.createCollection({
     collection_name: collection,
     fields: [
@@ -37,19 +36,14 @@ export async function ensureCollection() {
       output_field_names: ["sparse_vector"]
     }]
   });
-
   await client.createIndex({
-    collection_name: collection,
-    field_name: "vector",
-    index_type: IndexType.HNSW,
-    metric_type: MetricType.COSINE,
+    collection_name: collection, field_name: "vector",
+    index_type: IndexType.HNSW, metric_type: MetricType.COSINE,
     params: { M: 16, efConstruction: 200 }
   });
   await client.createIndex({
-    collection_name: collection,
-    field_name: "sparse_vector",
-    index_type: IndexType.SPARSE_INVERTED_INDEX,
-    metric_type: MetricType.BM25,
+    collection_name: collection, field_name: "sparse_vector",
+    index_type: IndexType.SPARSE_INVERTED_INDEX, metric_type: MetricType.BM25,
     params: { inverted_index_algo: "DAAT_MAXSCORE", bm25_k1: 1.2, bm25_b: 0.75 }
   });
   await client.loadCollection({ collection_name: collection });
@@ -80,13 +74,12 @@ export async function searchChunks(query, { topK = 5, mode = "hybrid", category 
     });
   }
   const [vector] = await getEmbeddings([query]);
-  const expr = filter;
   return client.hybridSearch({
     collection_name: collection,
-    requests: [
-      { data: [vector], anns_field: "vector", limit: topK * 3, expr,
+    data: [
+      { data: [vector], anns_field: "vector", limit: topK * 3, expr: filter,
         params: { metric_type: "COSINE", ef: 64 } },
-      { data: [query], anns_field: "sparse_vector", limit: topK * 3, expr,
+      { data: [query], anns_field: "sparse_vector", limit: topK * 3, expr: filter,
         params: { metric_type: "BM25" } }
     ],
     rerank: RRFRanker(60),
