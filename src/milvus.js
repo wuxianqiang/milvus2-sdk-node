@@ -33,7 +33,8 @@ export async function ensureCollection() {
       description: "Generate BM25 sparse vectors from content",
       type: FunctionType.BM25,
       input_field_names: ["content"],
-      output_field_names: ["sparse_vector"]
+      output_field_names: ["sparse_vector"],
+      params: {}
     }]
   });
   await client.createIndex({
@@ -62,24 +63,22 @@ export async function searchChunks(query, { topK = 5, mode = "hybrid", category 
     const [vector] = await getEmbeddings([query]);
     return client.search({
       collection_name: collection, data: [vector], anns_field: "vector",
-      limit: topK, filter, output_fields,
-      search_params: { metric_type: "COSINE", params: { ef: 64 } }
+      limit: topK, filter, output_fields, metric_type: "COSINE", params: { ef: 64 }
     });
   }
   if (mode === "bm25") {
     return client.search({
       collection_name: collection, data: [query], anns_field: "sparse_vector",
-      limit: topK, filter, output_fields,
-      search_params: { metric_type: "BM25", params: {} }
+      limit: topK, filter, output_fields, metric_type: "BM25"
     });
   }
   const [vector] = await getEmbeddings([query]);
   return client.hybridSearch({
     collection_name: collection,
     data: [
-      { data: [vector], anns_field: "vector", limit: topK * 3, expr: filter,
+      { data: vector, anns_field: "vector", limit: topK * 3, filter,
         params: { metric_type: "COSINE", ef: 64 } },
-      { data: [query], anns_field: "sparse_vector", limit: topK * 3, expr: filter,
+      { data: query, anns_field: "sparse_vector", limit: topK * 3, filter,
         params: { metric_type: "BM25" } }
     ],
     rerank: RRFRanker(60),
